@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimal Pro Template</title>
+  <style>
+    :root {
+      --accent: #0f172a;
+      --font: 'Inter', system-ui, sans-serif;
+      --base-size: 14px;
+      --pad: 16mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--pad);
+      font-family: var(--font);
+      font-size: var(--base-size);
+      color: #334155;
+      background: #ffffff;
+      line-height: 1.55;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .name {
+      margin: 0;
+      font-size: 2.05em;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.03em;
+    }
+    .headline {
+      margin: 2px 0 8px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .contact {
+      font-size: 0.88em;
+      color: #64748b;
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    .row-sec {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e2e8f0;
+      margin-bottom: 14px;
+    }
+    .row-label {
+      font-size: 0.82em;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      padding-top: 2px;
+    }
+    .item { margin-bottom: 11px; }
+    .item:last-child { margin-bottom: 0; }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    ul.bullets {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script>
+    (function () {
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function linesToList(text) {
+        return String(text || "")
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean);
+      }
+
+      window.__resumeRenderHelper = { escapeHtml, linesToList };
+
+      window.addEventListener("message", function (event) {
+        if (event.data && event.data.type === "RESUME_DATA_UPDATE" && typeof window.renderResume === "function") {
+          window.renderResume(event.data.payload || {});
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", function () {
+        if (window.parent) {
+          window.parent.postMessage({ type: "RESUME_TEMPLATE_READY" }, "*");
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    window.renderResume = function (data) {
+      const { escapeHtml, linesToList } = window.__resumeRenderHelper;
+      const b = data.basics || {};
+      const hs = data.hiddenSections || {};
+      const hf = data.hiddenFields || {};
+      const st = data.style || {};
+
+      document.documentElement.style.setProperty("--accent", st.accentColor || "#0f172a");
+      document.documentElement.style.setProperty("--font", st.fontFamily || "'Inter', system-ui, sans-serif");
+      document.documentElement.style.setProperty("--base-size", (st.fontSize || 14) + "px");
+      document.documentElement.style.setProperty("--pad", (st.paddingMm || 16) + "mm");
+
+      const contacts = [];
+      if (!hf.email && b.email) contacts.push(escapeHtml(b.email));
+      if (!hf.phone && b.phone) contacts.push(escapeHtml(b.phone));
+      if (!hf.location && b.location) contacts.push(escapeHtml(b.location));
+      if (!hf.website && b.website) contacts.push(escapeHtml(b.website));
+
+      const showPhoto = !hs.photo && b.photo;
+
+      let html = `
+        <header class="top">
+          <div>
+            ${!hf.fullName && b.fullName ? `<h1 class="name">${escapeHtml(b.fullName)}</h1>` : ""}
+            ${!hf.headline && b.headline ? `<div class="headline">${escapeHtml(b.headline)}</div>` : ""}
+            ${contacts.length ? `<div class="contact">${contacts.join("  ·  ")}</div>` : ""}
+          </div>
+          ${showPhoto ? `<img class="avatar" src="${escapeHtml(b.photo)}" alt="Profile" />` : ""}
+        </header>
+      `;
+
+      if (!hs.summary && data.summary) {
+        html += `
+          <section class="row-sec">
+            <div class="row-label">Summary</div>
+            <div><p style="margin:0;">${escapeHtml(data.summary)}</p></div>
+          </section>
+        `;
+      }
+
+      if (!hs.experience && Array.isArray(data.experience) && data.experience.length) {
+        html += `<section class="row-sec"><div class="row-label">Experience</div><div>`;
+        data.experience.forEach(item => {
+          const bullets = linesToList(item.details);
+          html += `
+            <div class="item">
+              <div class="item-head">
+                <span>${escapeHtml(item.role)} · <span style="font-weight:500;color:#475569;">${escapeHtml(item.company)}</span></span>
+                <span style="font-weight:500;color:#64748b;font-size:0.88em;">${escapeHtml(item.period)}</span>
+              </div>
+              ${bullets.length ? `<ul class="bullets">${bullets.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
+            </div>
+          `;
+        });
+        html += `</div></section>`;
+      }
+
+      if (!hs.projects && Array.isArray(data.projects) && data.projects.length) {
+        html += `<section class="row-sec"><div class="row-label">Projects</div><div>`;
+        data.projects.forEach(item => {
+          html += `
+            <div class="item">
+              <div class="item-head">
+                <span>${escapeHtml(item.name)}</span>
+                <span style="font-weight:500;color:#64748b;font-size:0.88em;">${escapeHtml(item.tech)}</span>
+              </div>
+              ${item.desc ? `<p style="margin:3px 0 0;">${escapeHtml(item.desc)}</p>` : ""}
+            </div>
+          `;
+        });
+        html += `</div></section>`;
+      }
+
+      if (!hs.education && Array.isArray(data.education) && data.education.length) {
+        html += `<section class="row-sec"><div class="row-label">Education</div><div>`;
+        data.education.forEach(ed => {
+          html += `
+            <div class="item">
+              <div class="item-head">
+                <span>${escapeHtml(ed.degree)}</span>
+                <span style="font-weight:500;color:#64748b;font-size:0.88em;">${escapeHtml(ed.period)}</span>
+              </div>
+              <div style="font-size:0.92em;color:#475569;">${escapeHtml(ed.institution)} ${ed.score ? `(${escapeHtml(ed.score)})` : ""}</div>
+            </div>
+          `;
+        });
+        html += `</div></section>`;
+      }
+
+      if (!hs.skills && Array.isArray(data.skills) && data.skills.length) {
+        html += `
+          <section class="row-sec">
+            <div class="row-label">Skills</div>
+            <div>${data.skills.map(escapeHtml).join(", ")}</div>
+          </section>
+        `;
+      }
+
+      if (!hs.certifications && Array.isArray(data.certifications) && data.certifications.length) {
+        html += `
+          <section class="row-sec">
+            <div class="row-label">Certificates</div>
+            <div><ul class="bullets" style="margin-top:0;">${data.certifications.map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul></div>
+          </section>
+        `;
+      }
+
+      if (!hs.languages && Array.isArray(data.languages) && data.languages.length) {
+        html += `
+          <section class="row-sec">
+            <div class="row-label">Languages</div>
+            <div>${data.languages.map(escapeHtml).join(", ")}</div>
+          </section>
+        `;
+      }
+
+      document.getElementById("root").innerHTML = html;
+    };
+  </script>
+</body>
+</html>

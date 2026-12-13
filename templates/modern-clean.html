@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modern Clean Template</title>
+  <style>
+    :root {
+      --accent: #2563eb;
+      --font: 'Inter', system-ui, sans-serif;
+      --base-size: 14px;
+      --pad: 16mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--pad);
+      font-family: var(--font);
+      font-size: var(--base-size);
+      color: #1e293b;
+      background: #ffffff;
+      line-height: 1.5;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 16px;
+    }
+    .name {
+      margin: 0;
+      font-size: 1.9em;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .headline {
+      margin: 3px 0 8px;
+      font-size: 1.05em;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 0.88em;
+      color: #475569;
+    }
+    .avatar {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 22px;
+    }
+    .sec { margin-bottom: 16px; }
+    .sec-title {
+      font-size: 0.92em;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+      color: var(--accent);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin: 0 0 10px;
+    }
+    .item { margin-bottom: 12px; }
+    .item-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .item-sub {
+      font-size: 0.9em;
+      color: #475569;
+      margin-bottom: 4px;
+    }
+    ul.bullets {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+    ul.bullets li { margin-bottom: 3px; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.85em;
+      font-weight: 600;
+      color: #1e293b;
+    }
+    .side-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 12px;
+      border-radius: 6px;
+    }
+    @media print {
+      body { padding: var(--pad); }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script>
+    (function () {
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function linesToList(text) {
+        return String(text || "")
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean);
+      }
+
+      window.__resumeRenderHelper = { escapeHtml, linesToList };
+
+      window.addEventListener("message", function (event) {
+        if (event.data && event.data.type === "RESUME_DATA_UPDATE" && typeof window.renderResume === "function") {
+          window.renderResume(event.data.payload || {});
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", function () {
+        if (window.parent) {
+          window.parent.postMessage({ type: "RESUME_TEMPLATE_READY" }, "*");
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    window.renderResume = function (data) {
+      const { escapeHtml, linesToList } = window.__resumeRenderHelper;
+      const b = data.basics || {};
+      const hs = data.hiddenSections || {};
+      const hf = data.hiddenFields || {};
+      const st = data.style || {};
+
+      document.documentElement.style.setProperty("--accent", st.accentColor || "#2563eb");
+      document.documentElement.style.setProperty("--font", st.fontFamily || "'Inter', system-ui, sans-serif");
+      document.documentElement.style.setProperty("--base-size", (st.fontSize || 14) + "px");
+      document.documentElement.style.setProperty("--pad", (st.paddingMm || 16) + "mm");
+
+      const contacts = [];
+      if (!hf.email && b.email) contacts.push(escapeHtml(b.email));
+      if (!hf.phone && b.phone) contacts.push(escapeHtml(b.phone));
+      if (!hf.location && b.location) contacts.push(escapeHtml(b.location));
+      if (!hf.website && b.website) contacts.push(escapeHtml(b.website));
+
+      const showPhoto = !hs.photo && b.photo;
+
+      let html = `
+        <header class="header">
+          <div>
+            ${!hf.fullName && b.fullName ? `<h1 class="name">${escapeHtml(b.fullName)}</h1>` : ""}
+            ${!hf.headline && b.headline ? `<div class="headline">${escapeHtml(b.headline)}</div>` : ""}
+            ${contacts.length ? `<div class="contact">${contacts.map(c => `<span>${c}</span>`).join("")}</div>` : ""}
+          </div>
+          ${showPhoto ? `<img class="avatar" src="${escapeHtml(b.photo)}" alt="Profile" />` : ""}
+        </header>
+      `;
+
+      if (!hs.summary && data.summary) {
+        html += `
+          <section class="sec">
+            <h2 class="sec-title">Profile Summary</h2>
+            <p style="margin:0;">${escapeHtml(data.summary)}</p>
+          </section>
+        `;
+      }
+
+      html += `<div class="layout"><div class="main-col">`;
+
+      if (!hs.experience && Array.isArray(data.experience) && data.experience.length) {
+        html += `<section class="sec"><h2 class="sec-title">Work Experience</h2>`;
+        data.experience.forEach(item => {
+          const bullets = linesToList(item.details);
+          html += `
+            <div class="item">
+              <div class="item-head">
+                <span>${escapeHtml(item.role)}</span>
+                <span style="font-weight:600;color:#64748b;font-size:0.9em;">${escapeHtml(item.period)}</span>
+              </div>
+              <div class="item-sub">${escapeHtml(item.company)}</div>
+              ${bullets.length ? `<ul class="bullets">${bullets.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
+            </div>
+          `;
+        });
+        html += `</section>`;
+      }
+
+      if (!hs.projects && Array.isArray(data.projects) && data.projects.length) {
+        html += `<section class="sec"><h2 class="sec-title">Projects</h2>`;
+        data.projects.forEach(item => {
+          html += `
+            <div class="item">
+              <div class="item-head">
+                <span>${escapeHtml(item.name)}</span>
+                <span style="font-weight:600;color:var(--accent);font-size:0.88em;">${escapeHtml(item.tech)}</span>
+              </div>
+              ${item.desc ? `<p style="margin:3px 0 0;">${escapeHtml(item.desc)}</p>` : ""}
+            </div>
+          `;
+        });
+        html += `</section>`;
+      }
+
+      html += `</div><aside class="side-col side-box">`;
+
+      if (!hs.skills && Array.isArray(data.skills) && data.skills.length) {
+        html += `
+          <section class="sec">
+            <h2 class="sec-title">Skills</h2>
+            <div class="chips">${data.skills.map(s => `<span class="chip">${escapeHtml(s)}</span>`).join("")}</div>
+          </section>
+        `;
+      }
+
+      if (!hs.education && Array.isArray(data.education) && data.education.length) {
+        html += `<section class="sec"><h2 class="sec-title">Education</h2>`;
+        data.education.forEach(ed => {
+          html += `
+            <div class="item">
+              <div style="font-weight:700;color:#0f172a;">${escapeHtml(ed.degree)}</div>
+              <div class="item-sub">${escapeHtml(ed.institution)}</div>
+              <div style="font-size:0.85em;color:#64748b;">${escapeHtml(ed.period)} ${ed.score ? `• ${escapeHtml(ed.score)}` : ""}</div>
+            </div>
+          `;
+        });
+        html += `</section>`;
+      }
+
+      if (!hs.certifications && Array.isArray(data.certifications) && data.certifications.length) {
+        html += `
+          <section class="sec">
+            <h2 class="sec-title">Certifications</h2>
+            <ul class="bullets">${data.certifications.map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
+          </section>
+        `;
+      }
+
+      if (!hs.languages && Array.isArray(data.languages) && data.languages.length) {
+        html += `
+          <section class="sec" style="margin-bottom:0;">
+            <h2 class="sec-title">Languages</h2>
+            <p style="margin:0;">${data.languages.map(escapeHtml).join(", ")}</p>
+          </section>
+        `;
+      }
+
+      html += `</aside></div>`;
+      document.getElementById("root").innerHTML = html;
+    };
+  </script>
+</body>
+</html>

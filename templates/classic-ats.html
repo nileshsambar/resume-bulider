@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classic ATS Template</title>
+  <style>
+    :root {
+      --accent: #111827;
+      --font: Georgia, 'Times New Roman', serif;
+      --base-size: 14px;
+      --pad: 16mm;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--pad);
+      font-family: var(--font);
+      font-size: var(--base-size);
+      color: #111827;
+      background: #ffffff;
+      line-height: 1.48;
+    }
+    .header {
+      text-align: center;
+      border-bottom: 2px solid #111827;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 6px;
+      border: 1px solid #9ca3af;
+    }
+    .name {
+      margin: 0;
+      font-size: 1.85em;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .headline {
+      margin: 2px 0 6px;
+      font-size: 1.02em;
+      font-style: italic;
+      color: var(--accent);
+    }
+    .contact {
+      font-size: 0.9em;
+      color: #374151;
+    }
+    .sec { margin-bottom: 14px; }
+    .sec-title {
+      font-size: 0.96em;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+      color: var(--accent);
+      border-bottom: 1px solid #9ca3af;
+      padding-bottom: 2px;
+      margin: 0 0 8px;
+    }
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .sub-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-style: italic;
+      color: #374151;
+      font-size: 0.94em;
+    }
+    .item { margin-bottom: 10px; }
+    ul.bullets {
+      margin: 4px 0 0;
+      padding-left: 20px;
+    }
+    ul.bullets li { margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  
+  <script>
+    (function () {
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function linesToList(text) {
+        return String(text || "")
+          .split(/\r?\n/)
+          .map(s => s.trim())
+          .filter(Boolean);
+      }
+
+      window.__resumeRenderHelper = { escapeHtml, linesToList };
+
+      window.addEventListener("message", function (event) {
+        if (event.data && event.data.type === "RESUME_DATA_UPDATE" && typeof window.renderResume === "function") {
+          window.renderResume(event.data.payload || {});
+        }
+      });
+
+      window.addEventListener("DOMContentLoaded", function () {
+        if (window.parent) {
+          window.parent.postMessage({ type: "RESUME_TEMPLATE_READY" }, "*");
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    window.renderResume = function (data) {
+      const { escapeHtml, linesToList } = window.__resumeRenderHelper;
+      const b = data.basics || {};
+      const hs = data.hiddenSections || {};
+      const hf = data.hiddenFields || {};
+      const st = data.style || {};
+
+      document.documentElement.style.setProperty("--accent", st.accentColor || "#111827");
+      document.documentElement.style.setProperty("--font", st.fontFamily || "Georgia, 'Times New Roman', serif");
+      document.documentElement.style.setProperty("--base-size", (st.fontSize || 14) + "px");
+      document.documentElement.style.setProperty("--pad", (st.paddingMm || 16) + "mm");
+
+      const contacts = [];
+      if (!hf.email && b.email) contacts.push(escapeHtml(b.email));
+      if (!hf.phone && b.phone) contacts.push(escapeHtml(b.phone));
+      if (!hf.location && b.location) contacts.push(escapeHtml(b.location));
+      if (!hf.website && b.website) contacts.push(escapeHtml(b.website));
+
+      const showPhoto = !hs.photo && b.photo;
+
+      let html = `
+        <header class="header">
+          ${showPhoto ? `<img class="avatar" src="${escapeHtml(b.photo)}" alt="Profile" />` : ""}
+          ${!hf.fullName && b.fullName ? `<h1 class="name">${escapeHtml(b.fullName)}</h1>` : ""}
+          ${!hf.headline && b.headline ? `<div class="headline">${escapeHtml(b.headline)}</div>` : ""}
+          ${contacts.length ? `<div class="contact">${contacts.join("  |  ")}</div>` : ""}
+        </header>
+      `;
+
+      if (!hs.summary && data.summary) {
+        html += `
+          <section class="sec">
+            <h2 class="sec-title">Professional Summary</h2>
+            <p style="margin:0;">${escapeHtml(data.summary)}</p>
+          </section>
+        `;
+      }
+
+      if (!hs.skills && Array.isArray(data.skills) && data.skills.length) {
+        html += `
+          <section class="sec">
+            <h2 class="sec-title">Core Skills</h2>
+            <p style="margin:0;">${data.skills.map(escapeHtml).join(" • ")}</p>
+          </section>
+        `;
+      }
+
+      if (!hs.experience && Array.isArray(data.experience) && data.experience.length) {
+        html += `<section class="sec"><h2 class="sec-title">Experience</h2>`;
+        data.experience.forEach(item => {
+          const bullets = linesToList(item.details);
+          html += `
+            <div class="item">
+              <div class="row-between">
+                <span>${escapeHtml(item.role)}</span>
+                <span>${escapeHtml(item.period)}</span>
+              </div>
+              <div class="sub-row"><span>${escapeHtml(item.company)}</span></div>
+              ${bullets.length ? `<ul class="bullets">${bullets.map(x => `<li>${escapeHtml(x)}</li>`).join("")}</ul>` : ""}
+            </div>
+          `;
+        });
+        html += `</section>`;
+      }
+
+      if (!hs.projects && Array.isArray(data.projects) && data.projects.length) {
+        html += `<section class="sec"><h2 class="sec-title">Projects</h2>`;
+        data.projects.forEach(item => {
+          html += `
+            <div class="item">
+              <div class="row-between">
+                <span>${escapeHtml(item.name)}</span>
+                <span style="font-weight:400;font-size:0.9em;">${escapeHtml(item.tech)}</span>
+              </div>
+              ${item.desc ? `<p style="margin:3px 0 0;">${escapeHtml(item.desc)}</p>` : ""}
+            </div>
+          `;
+        });
+        html += `</section>`;
+      }
+
+      if (!hs.education && Array.isArray(data.education) && data.education.length) {
+        html += `<section class="sec"><h2 class="sec-title">Education</h2>`;
+        data.education.forEach(ed => {
+          html += `
+            <div class="item">
+              <div class="row-between">
+                <span>${escapeHtml(ed.degree)}</span>
+                <span>${escapeHtml(ed.period)}</span>
+              </div>
+              <div class="sub-row">
+                <span>${escapeHtml(ed.institution)}</span>
+                <span>${escapeHtml(ed.score)}</span>
+              </div>
+            </div>
+          `;
+        });
+        html += `</section>`;
+      }
+
+      if (!hs.certifications && Array.isArray(data.certifications) && data.certifications.length) {
+        html += `
+          <section class="sec">
+            <h2 class="sec-title">Certifications</h2>
+            <ul class="bullets">${data.certifications.map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
+          </section>
+        `;
+      }
+
+      if (!hs.languages && Array.isArray(data.languages) && data.languages.length) {
+        html += `
+          <section class="sec" style="margin-bottom:0;">
+            <h2 class="sec-title">Languages</h2>
+            <p style="margin:0;">${data.languages.map(escapeHtml).join(", ")}</p>
+          </section>
+        `;
+      }
+
+      document.getElementById("root").innerHTML = html;
+    };
+  </script>
+</body>
+</html>
