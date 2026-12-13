@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advance Resume Builder Studio — Client-Side</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(37, 99, 235, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button, select, input[type="text"], input[type="email"], input[type="tel"], input[type="url"], textarea {
+      font-family: inherit;
+    }
+
+    .btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #283548;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.15);
+      border-color: rgba(220, 38, 38, 0.45);
+      color: #fca5a5;
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    /* Mobile View Switcher */
+    .mobile-switch {
+      display: none;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      gap: 8px;
+    }
+
+    .mobile-switch button {
+      flex: 1;
+    }
+
+    .mobile-switch button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(360px, 520px) 1fr;
+      flex: 1;
+      min-height: calc(100vh - 58px);
+    }
+
+    /* Left Editor Panel */
+    .editor-panel {
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      overflow-y: auto;
+      padding: 14px;
+      max-height: calc(100vh - 58px);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px 6px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+      background: var(--bg);
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .toggle-pill input {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mini-hide {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #94a3b8;
+      cursor: pointer;
+    }
+
+    .mini-hide input {
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="url"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #60a5fa;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .repeater-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .repeater-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 6px;
+    }
+
+    .repeater-idx {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+
+    .repeater-btns {
+      display: flex;
+      gap: 5px;
+    }
+
+    .template-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tpl-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+    }
+
+    .tpl-card.active {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 1px #60a5fa;
+      background: rgba(37, 99, 235, 0.14);
+    }
+
+    .tpl-name {
+      font-size: 13px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .tpl-file {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .custom-tpl-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .range-val {
+      font-size: 12px;
+      min-width: 44px;
+      text-align: right;
+      color: #cbd5e1;
+    }
+
+    /* Right Preview Panel */
+    .preview-panel {
+      background: #1e293b;
+      padding: 18px;
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-height: calc(100vh - 58px);
+    }
+
+    .preview-toolbar {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: #cbd5e1;
+      font-size: 12px;
+    }
+
+    .sheet-frame-wrap {
+      width: 100%;
+      max-width: 820px;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    #resumeFrame {
+      width: 100%;
+      height: 1120px;
+      border: none;
+      display: block;
+      background: #ffffff;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 960px) {
+      .mobile-switch {
+        display: flex;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        min-height: auto;
+      }
+
+      .editor-panel,
+      .preview-panel {
+        max-height: none;
+        border-right: none;
+      }
+
+      body.mode-preview .editor-panel {
+        display: none;
+      }
+
+      body.mode-editor .preview-panel {
+        display: none;
+      }
+
+      .grid-2,
+      .template-list {
+        grid-template-columns: 1fr;
+      }
+
+      #resumeFrame {
+        height: 920px;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+      }
+      .topbar,
+      .mobile-switch,
+      .editor-panel,
+      .preview-toolbar {
+        display: none !important;
+      }
+      .workspace,
+      .preview-panel,
+      .sheet-frame-wrap {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        background: #fff !important;
+      }
+      #resumeFrame {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body class="mode-editor">
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <span>Resume Builder Studio</span>
+      <span class="badge">100% Client-Side</span>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="btn btn-sm" id="btnExportJson" title="Download JSON backup">Export JSON</button>
+      <button type="button" class="btn btn-sm" id="btnImportJsonTrigger" title="Load JSON file">Import JSON</button>
+      <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none" />
+      <button type="button" class="btn btn-sm btn-danger" id="btnResetAll">Reset</button>
+      <button type="button" class="btn btn-sm btn-success" id="btnPrintPdf">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <!-- Mobile View Switcher -->
+  <div class="mobile-switch">
+    <button type="button" class="btn active" id="mobEditBtn">Edit Details</button>
+    <button type="button" class="btn" id="mobPreviewBtn">Live Preview</button>
+  </div>
+
+  <!-- Main Split Workspace -->
+  <main class="workspace">
+    <!-- Left Editor -->
+    <aside class="editor-panel">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="content">1. Content & Hide</button>
+        <button type="button" class="tab-btn" data-tab="sections">2. Sections & Lists</button>
+        <button type="button" class="tab-btn" data-tab="design">3. Templates & Style</button>
+      </div>
+
+      <!-- TAB 1: CONTENT & FIELD VISIBILITY -->
+      <section class="tab-content active" id="tab-content">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Personal & Contact Info</span>
+            <span class="hint">Tick "Hide" to omit any field</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-top">
+                <label for="inp-fullName">Full Name</label>
+                <label class="mini-hide"><input type="checkbox" data-hide-field="fullName" /> Hide</label>
+              </div>
+              <input type="text" id="inp-fullName" data-bind="basics.fullName" placeholder="e.g. Aarav Sharma" />
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="inp-headline">Role / Headline</label>
+                <label class="mini-hide"><input type="checkbox" data-hide-field="headline" /> Hide</label>
+              </div>
+              <input type="text" id="inp-headline" data-bind="basics.headline" placeholder="e.g. Web & Frontend Developer" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-top">
+                <label for="inp-email">Email</label>
+                <label class="mini-hide"><input type="checkbox" data-hide-field="email" /> Hide</label>
+              </div>
+              <input type="email" id="inp-email" data-bind="basics.email" placeholder="name@example.com" />
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="inp-phone">Phone</label>
+                <label class="mini-hide"><input type="checkbox" data-hide-field="phone" /> Hide</label>
+              </div>
+              <input type="tel" id="inp-phone" data-bind="basics.phone" placeholder="+91 98765 43210" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-top">
+                <label for="inp-location">Location</label>
+                <label class="mini-hide"><input type="checkbox" data-hide-field="location" /> Hide</label>
+              </div>
+              <input type="text" id="inp-location" data-bind="basics.location" placeholder="City, State" />
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="inp-website">Portfolio / LinkedIn / GitHub</label>
+                <label class="mini-hide"><input type="checkbox" data-hide-field="website" /> Hide</label>
+              </div>
+              <input type="url" id="inp-website" data-bind="basics.website" placeholder="https://example.com" />
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="field-top">
+              <label for="inp-photoUrl">Profile Photo (URL or Upload)</label>
+              <label class="mini-hide"><input type="checkbox" data-hide-section="photo" /> Hide Photo</label>
+            </div>
+            <input type="text" id="inp-photoUrl" data-bind="basics.photo" placeholder="Paste image link or upload below" />
+            <div style="margin-top:6px; display:flex; gap:8px; align-items:center;">
+              <input type="file" id="photoFileInput" accept="image/*" style="font-size:12px;" />
+              <button type="button" class="btn btn-sm" id="btnClearPhoto">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Profile Summary</span>
+            <label class="toggle-pill">
+              <input type="checkbox" data-hide-section="summary" /> Hide Section
+            </label>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <textarea id="inp-summary" data-bind="summary" placeholder="Write a crisp 2-4 line summary of your experience, core skills, and career goals..."></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SECTIONS & DYNAMIC ITEMS -->
+      <section class="tab-content" id="tab-sections">
+        <!-- Experience -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Work Experience</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <label class="toggle-pill"><input type="checkbox" data-hide-section="experience" /> Hide</label>
+              <button type="button" class="btn btn-sm btn-primary" id="addExpBtn">+ Add</button>
+            </div>
+          </div>
+          <div id="experienceList"></div>
+        </div>
+
+        <!-- Education -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Education</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <label class="toggle-pill"><input type="checkbox" data-hide-section="education" /> Hide</label>
+              <button type="button" class="btn btn-sm btn-primary" id="addEduBtn">+ Add</button>
+            </div>
+          </div>
+          <div id="educationList"></div>
+        </div>
+
+        <!-- Projects -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Projects</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <label class="toggle-pill"><input type="checkbox" data-hide-section="projects" /> Hide</label>
+              <button type="button" class="btn btn-sm btn-primary" id="addProjBtn">+ Add</button>
+            </div>
+          </div>
+          <div id="projectsList"></div>
+        </div>
+
+        <!-- Skills -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Skills</span>
+            <label class="toggle-pill"><input type="checkbox" data-hide-section="skills" /> Hide Section</label>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="inp-skills">Comma-separated skills</label>
+            <input type="text" id="inp-skills" data-bind="skillsRaw" placeholder="HTML, CSS, JavaScript, React, SQL, Excel" />
+          </div>
+        </div>
+
+        <!-- Certifications & Languages -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Certifications & Languages</span>
+            <div style="display:flex; gap:6px;">
+              <label class="toggle-pill"><input type="checkbox" data-hide-section="certifications" /> Hide Certs</label>
+              <label class="toggle-pill"><input type="checkbox" data-hide-section="languages" /> Hide Langs</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inp-certs">Certifications (one per line)</label>
+            <textarea id="inp-certs" data-bind="certsRaw" placeholder="Full-Stack Web Development&#10;Data Analytics Essentials"></textarea>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="inp-langs">Languages (comma-separated)</label>
+            <input type="text" id="inp-langs" data-bind="langsRaw" placeholder="English, Hindi, Gujarati" />
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TEMPLATES & DESIGN -->
+      <section class="tab-content" id="tab-design">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Choose HTML Template</span>
+          </div>
+          <p class="hint" style="margin-top:0;">
+            Templates load from <code>./templates/*.html</code>. Add any new HTML file inside <code>templates/</code> and load it here.
+          </p>
+
+          <div class="template-list" id="builtinTemplates">
+            <button type="button" class="tpl-card active" data-tpl="./templates/modern-clean.html">
+              <span class="tpl-name">Modern Clean</span>
+              <span class="tpl-file">./templates/modern-clean.html</span>
+            </button>
+            <button type="button" class="tpl-card" data-tpl="./templates/classic-ats.html">
+              <span class="tpl-name">Classic ATS</span>
+              <span class="tpl-file">./templates/classic-ats.html</span>
+            </button>
+            <button type="button" class="tpl-card" data-tpl="./templates/creative-bold.html">
+              <span class="tpl-name">Creative Header</span>
+              <span class="tpl-file">./templates/creative-bold.html</span>
+            </button>
+            <button type="button" class="tpl-card" data-tpl="./templates/minimal-pro.html">
+              <span class="tpl-name">Minimal Pro</span>
+              <span class="tpl-file">./templates/minimal-pro.html</span>
+            </button>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label for="customTplPath">Custom Template Path (inside repo)</label>
+            <div class="custom-tpl-row">
+              <input type="text" id="customTplPath" placeholder="./templates/my-custom-template.html" />
+              <button type="button" class="btn btn-sm btn-primary" id="btnLoadCustomTpl">Load</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Colors, Fonts & Spacing</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="inp-accentColor">Accent Color</label>
+              <input type="color" id="inp-accentColor" data-style="accentColor" value="#2563eb" style="height:38px; padding:3px;" />
+            </div>
+
+            <div class="field">
+              <label for="inp-fontFamily">Font Family</label>
+              <select id="inp-fontFamily" data-style="fontFamily">
+                <option value="'Inter', system-ui, sans-serif">Clean Sans (Inter / System)</option>
+                <option value="Georgia, 'Times New Roman', serif">Classic Serif (Georgia)</option>
+                <option value="'Segoe UI', Roboto, sans-serif">Modern UI (Segoe / Roboto)</option>
+                <option value="'Courier New', monospace">Monospace / Tech</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Base Font Size</label>
+            <div class="range-row">
+              <input type="range" id="inp-fontSize" data-style="fontSize" min="12" max="17" step="0.5" value="14" />
+              <span class="range-val" id="val-fontSize">14px</span>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label>Page Padding (mm)</label>
+            <div class="range-row">
+              <input type="range" id="inp-paddingMm" data-style="paddingMm" min="10" max="26" step="1" value="16" />
+              <span class="range-val" id="val-paddingMm">16mm</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Live Preview -->
+    <section class="preview-panel">
+      <div class="preview-toolbar">
+        <span>Active Template: <strong id="activeTplLabel">./templates/modern-clean.html</strong></span>
+        <span id="tplStatusText">Ready</span>
+      </div>
+      <div class="sheet-frame-wrap">
+        <iframe id="resumeFrame" title="Resume Live Preview"></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "resume_builder_studio_state_v1";
+
+      const defaultState = {
+        templateUrl: "./templates/modern-clean.html",
+        basics: {
+          fullName: "Rohan Verma",
+          headline: "Frontend & Web Application Developer",
+          email: "rohan.verma@example.com",
+          phone: "+91 98200 11223",
+          location: "Vadodara, Gujarat",
+          website: "https://github.com/rohanverma-dev",
+          photo: ""
+        },
+        summary:
+          "Detail-oriented web developer building fast, responsive, and user-focused web tools and interfaces using modern HTML, CSS, JavaScript, and data-driven workflows.",
+        experience: [
+          {
+            role: "Web & UI Developer",
+            company: "Apex Digital Solutions",
+            period: "2024 - Present",
+            details: "Built responsive web interfaces and browser-based utilities.\nImproved page load speed and mobile usability across core client tools."
+          }
+        ],
+        education: [
+          {
+            degree: "B.E. in Computer Engineering",
+            institution: "Gujarat Technological University",
+            period: "2020 - 2024",
+            score: "CGPA: 8.4 / 10"
+          }
+        ],
+        projects: [
+          {
+            name: "Client-Side Utility Suite",
+            tech: "HTML5, CSS3, Vanilla JS",
+            desc: "Collection of fast browser utilities for formatting, conversion, and instant export without server uploads."
+          }
+        ],
+        skillsRaw: "HTML5, CSS3, JavaScript, TypeScript, Git & GitHub, Responsive UI, REST APIs",
+        certsRaw: "Responsive Web Design Certification\nJavaScript Algorithms & Data Structures",
+        langsRaw: "English, Hindi, Gujarati",
+        hiddenSections: {
+          photo: false,
+          summary: false,
+          experience: false,
+          education: false,
+          projects: false,
+          skills: false,
+          certifications: false,
+          languages: false
+        },
+        hiddenFields: {
+          fullName: false,
+          headline: false,
+          email: false,
+          phone: false,
+          location: false,
+          website: false
+        },
+        style: {
+          accentColor: "#2563eb",
+          fontFamily: "'Inter', system-ui, sans-serif",
+          fontSize: 14,
+          paddingMm: 16
+        }
+      };
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const raw = sessionStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(defaultState);
+          const parsed = JSON.parse(raw);
+          return {
+            ...clone(defaultState),
+            ...parsed,
+            basics: { ...clone(defaultState.basics), ...(parsed.basics || {}) },
+            hiddenSections: { ...clone(defaultState.hiddenSections), ...(parsed.hiddenSections || {}) },
+            hiddenFields: { ...clone(defaultState.hiddenFields), ...(parsed.hiddenFields || {}) },
+            style: { ...clone(defaultState.style), ...(parsed.style || {}) },
+            experience: Array.isArray(parsed.experience) ? parsed.experience : clone(defaultState.experience),
+            education: Array.isArray(parsed.education) ? parsed.education : clone(defaultState.education),
+            projects: Array.isArray(parsed.projects) ? parsed.projects : clone(defaultState.projects)
+          };
+        } catch (e) {
+          return clone(defaultState);
+        }
+      }
+
+      let state = loadState();
+      let templateLoaded = false;
+
+      const frame = document.getElementById("resumeFrame");
+      const activeTplLabel = document.getElementById("activeTplLabel");
+      const tplStatusText = document.getElementById("tplStatusText");
+
+      function saveAndPush() {
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        pushStateToTemplate();
+      }
+
+      function buildPayload() {
+        const skills = state.skillsRaw
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const certifications = state.certsRaw
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const languages = state.langsRaw
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+
+        return {
+          basics: state.basics,
+          summary: state.summary,
+          experience: state.experience,
+          education: state.education,
+          projects: state.projects,
+          skills,
+          certifications,
+          languages,
+          hiddenSections: state.hiddenSections,
+          hiddenFields: state.hiddenFields,
+          style: state.style
+        };
+      }
+
+      function pushStateToTemplate() {
+        if (!frame.contentWindow) return;
+        frame.contentWindow.postMessage(
+          { type: "RESUME_DATA_UPDATE", payload: buildPayload() },
+          "*"
+        );
+      }
+
+      async function loadTemplate(url) {
+        state.templateUrl = url;
+        templateLoaded = false;
+        activeTplLabel.textContent = url;
+        tplStatusText.textContent = "Loading template...";
+        try {
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+
+        document.querySelectorAll(".tpl-card").forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-tpl") === url);
+        });
+
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const html = await res.text();
+          frame.srcdoc = html;
+          tplStatusText.textContent = "Live";
+        } catch (err) {
+          tplStatusText.textContent = "Template load fallback";
+          frame.srcdoc = `
+            <!DOCTYPE html><html><body style="font-family:sans-serif;padding:24px;color:#1e293b;">
+              <h3>Could not load <code>${url}</code></h3>
+              <p>Make sure this HTML file exists in your repository/folder and you are viewing via a web server or GitHub Pages (not <code>file://</code>).</p>
+              <p style="color:#64748b;font-size:13px;">Error: ${String(err.message || err)}</p>
+            </body></html>
+          `;
+        }
+      }
+
+      frame.addEventListener("load", () => {
+        templateLoaded = true;
+        pushStateToTemplate();
+      });
+
+      window.addEventListener("message", (event) => {
+        if (event.data && event.data.type === "RESUME_TEMPLATE_READY") {
+          pushStateToTemplate();
+        }
+      });
+
+      /* Tabs & Mobile Mode */
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".tab-content").forEach((sec) => {
+            sec.classList.toggle("active", sec.id === "tab-" + target);
+          });
+        });
+      });
+
+      const mobEditBtn = document.getElementById("mobEditBtn");
+      const mobPreviewBtn = document.getElementById("mobPreviewBtn");
+      mobEditBtn.addEventListener("click", () => {
+        document.body.classList.remove("mode-preview");
+        document.body.classList.add("mode-editor");
+        mobEditBtn.classList.add("active");
+        mobPreviewBtn.classList.remove("active");
+      });
+      mobPreviewBtn.addEventListener("click", () => {
+        document.body.classList.remove("mode-editor");
+        document.body.classList.add("mode-preview");
+        mobPreviewBtn.classList.add("active");
+        mobEditBtn.classList.remove("active");
+        pushStateToTemplate();
+      });
+
+      /* Sync Static Inputs & Hide Checkboxes Without Re-rendering Inputs */
+      function syncStaticControlsFromState() {
+        document.querySelectorAll("[data-bind]").forEach((el) => {
+          const path = el.getAttribute("data-bind").split(".");
+          let val = state;
+          for (const p of path) val = val ? val[p] : "";
+          el.value = val ?? "";
+        });
+
+        document.querySelectorAll("[data-hide-section]").forEach((chk) => {
+          const key = chk.getAttribute("data-hide-section");
+          chk.checked = Boolean(state.hiddenSections[key]);
+        });
+
+        document.querySelectorAll("[data-hide-field]").forEach((chk) => {
+          const key = chk.getAttribute("data-hide-field");
+          chk.checked = Boolean(state.hiddenFields[key]);
+        });
+
+        document.querySelectorAll("[data-style]").forEach((el) => {
+          const key = el.getAttribute("data-style");
+          el.value = state.style[key];
+        });
+
+        document.getElementById("val-fontSize").textContent = state.style.fontSize + "px";
+        document.getElementById("val-paddingMm").textContent = state.style.paddingMm + "mm";
+        document.getElementById("customTplPath").value = state.templateUrl;
+      }
+
+      document.querySelectorAll("[data-bind]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const path = el.getAttribute("data-bind").split(".");
+          if (path.length === 1) {
+            state[path[0]] = el.value;
+          } else if (path.length === 2) {
+            state[path[0]][path[1]] = el.value;
+          }
+          saveAndPush();
+        });
+      });
+
+      document.querySelectorAll("[data-hide-section]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const key = chk.getAttribute("data-hide-section");
+          state.hiddenSections[key] = chk.checked;
+          saveAndPush();
+        });
+      });
+
+      document.querySelectorAll("[data-hide-field]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const key = chk.getAttribute("data-hide-field");
+          state.hiddenFields[key] = chk.checked;
+          saveAndPush();
+        });
+      });
+
+      document.querySelectorAll("[data-style]").forEach((el) => {
+        el.addEventListener("input", () => {
+          const key = el.getAttribute("data-style");
+          let val = el.value;
+          if (key === "fontSize" || key === "paddingMm") val = Number(val);
+          state.style[key] = val;
+          if (key === "fontSize") document.getElementById("val-fontSize").textContent = val + "px";
+          if (key === "paddingMm") document.getElementById("val-paddingMm").textContent = val + "mm";
+          saveAndPush();
+        });
+      });
+
+      /* Photo Upload (Local Data URL in Memory/Session Only) */
+      document.getElementById("photoFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          state.basics.photo = String(reader.result || "");
+          document.getElementById("inp-photoUrl").value = "(Uploaded local image)";
+          saveAndPush();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("btnClearPhoto").addEventListener("click", () => {
+        state.basics.photo = "";
+        document.getElementById("inp-photoUrl").value = "";
+        document.getElementById("photoFileInput").value = "";
+        saveAndPush();
+      });
+
+      /* Repeater Builders (Experience, Education, Projects) */
+      function moveItem(arr, index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= arr.length) return;
+        const temp = arr[index];
+        arr[index] = arr[target];
+        arr[target] = temp;
+      }
+
+      function renderRepeaters() {
+        const expWrap = document.getElementById("experienceList");
+        expWrap.innerHTML = "";
+        state.experience.forEach((item, idx) => {
+          const box = document.createElement("div");
+          box.className = "repeater-item";
+          box.innerHTML = `
+            <div class="repeater-bar">
+              <span class="repeater-idx">Experience #${idx + 1}</span>
+              <div class="repeater-btns">
+                <button type="button" class="btn btn-sm" data-act="up">Up</button>
+                <button type="button" class="btn btn-sm" data-act="down">Down</button>
+                <button type="button" class="btn btn-danger" data-act="del">Remove</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Role / Title</label><input type="text" data-k="role" /></div>
+              <div class="field"><label>Company</label><input type="text" data-k="company" /></div>
+            </div>
+            <div class="field"><label>Duration / Period</label><input type="text" data-k="period" placeholder="e.g. Jan 2024 - Present" /></div>
+            <div class="field" style="margin-bottom:0;"><label>Key Responsibilities (one per line)</label><textarea data-k="details"></textarea></div>
+          `;
+          box.querySelectorAll("[data-k]").forEach((inp) => {
+            const k = inp.getAttribute("data-k");
+            inp.value = item[k] || "";
+            inp.addEventListener("input", () => {
+              state.experience[idx][k] = inp.value;
+              saveAndPush();
+            });
+          });
+          box.querySelector('[data-act="up"]').addEventListener("click", () => {
+            moveItem(state.experience, idx, -1);
+            renderRepeaters();
+            saveAndPush();
+          });
+          box.querySelector('[data-act="down"]').addEventListener("click", () => {
+            moveItem(state.experience, idx, 1);
+            renderRepeaters();
+            saveAndPush();
+          });
+          box.querySelector('[data-act="del"]').addEventListener("click", () => {
+            state.experience.splice(idx, 1);
+            renderRepeaters();
+            saveAndPush();
+          });
+          expWrap.appendChild(box);
+        });
+
+        const eduWrap = document.getElementById("educationList");
+        eduWrap.innerHTML = "";
+        state.education.forEach((item, idx) => {
+          const box = document.createElement("div");
+          box.className = "repeater-item";
+          box.innerHTML = `
+            <div class="repeater-bar">
+              <span class="repeater-idx">Education #${idx + 1}</span>
+              <div class="repeater-btns">
+                <button type="button" class="btn btn-sm" data-act="up">Up</button>
+                <button type="button" class="btn btn-sm" data-act="down">Down</button>
+                <button type="button" class="btn btn-danger" data-act="del">Remove</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Degree / Course</label><input type="text" data-k="degree" /></div>
+              <div class="field"><label>School / College / University</label><input type="text" data-k="institution" /></div>
+            </div>
+            <div class="grid-2" style="margin-bottom:0;">
+              <div class="field" style="margin-bottom:0;"><label>Year / Period</label><input type="text" data-k="period" /></div>
+              <div class="field" style="margin-bottom:0;"><label>Percentage / CGPA</label><input type="text" data-k="score" /></div>
+            </div>
+          `;
+          box.querySelectorAll("[data-k]").forEach((inp) => {
+            const k = inp.getAttribute("data-k");
+            inp.value = item[k] || "";
+            inp.addEventListener("input", () => {
+              state.education[idx][k] = inp.value;
+              saveAndPush();
+            });
+          });
+          box.querySelector('[data-act="up"]').addEventListener("click", () => {
+            moveItem(state.education, idx, -1);
+            renderRepeaters();
+            saveAndPush();
+          });
+          box.querySelector('[data-act="down"]').addEventListener("click", () => {
+            moveItem(state.education, idx, 1);
+            renderRepeaters();
+            saveAndPush();
+          });
+          box.querySelector('[data-act="del"]').addEventListener("click", () => {
+            state.education.splice(idx, 1);
+            renderRepeaters();
+            saveAndPush();
+          });
+          eduWrap.appendChild(box);
+        });
+
+        const projWrap = document.getElementById("projectsList");
+        projWrap.innerHTML = "";
+        state.projects.forEach((item, idx) => {
+          const box = document.createElement("div");
+          box.className = "repeater-item";
+          box.innerHTML = `
+            <div class="repeater-bar">
+              <span class="repeater-idx">Project #${idx + 1}</span>
+              <div class="repeater-btns">
+                <button type="button" class="btn btn-sm" data-act="up">Up</button>
+                <button type="button" class="btn btn-sm" data-act="down">Down</button>
+                <button type="button" class="btn btn-danger" data-act="del">Remove</button>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field"><label>Project Title</label><input type="text" data-k="name" /></div>
+              <div class="field"><label>Tech / Tools Used</label><input type="text" data-k="tech" /></div>
+            </div>
+            <div class="field" style="margin-bottom:0;"><label>Description</label><textarea data-k="desc"></textarea></div>
+          `;
+          box.querySelectorAll("[data-k]").forEach((inp) => {
+            const k = inp.getAttribute("data-k");
+            inp.value = item[k] || "";
+            inp.addEventListener("input", () => {
+              state.projects[idx][k] = inp.value;
+              saveAndPush();
+            });
+          });
+          box.querySelector('[data-act="up"]').addEventListener("click", () => {
+            moveItem(state.projects, idx, -1);
+            renderRepeaters();
+            saveAndPush();
+          });
+          box.querySelector('[data-act="down"]').addEventListener("click", () => {
+            moveItem(state.projects, idx, 1);
+            renderRepeaters();
+            saveAndPush();
+          });
+          box.querySelector('[data-act="del"]').addEventListener("click", () => {
+            state.projects.splice(idx, 1);
+            renderRepeaters();
+            saveAndPush();
+          });
+          projWrap.appendChild(box);
+        });
+      }
+
+      document.getElementById("addExpBtn").addEventListener("click", () => {
+        state.experience.push({ role: "", company: "", period: "", details: "" });
+        renderRepeaters();
+        saveAndPush();
+      });
+
+      document.getElementById("addEduBtn").addEventListener("click", () => {
+        state.education.push({ degree: "", institution: "", period: "", score: "" });
+        renderRepeaters();
+        saveAndPush();
+      });
+
+      document.getElementById("addProjBtn").addEventListener("click", () => {
+        state.projects.push({ name: "", tech: "", desc: "" });
+        renderRepeaters();
+        saveAndPush();
+      });
+
+      /* Template Selection */
+      document.querySelectorAll(".tpl-card").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const url = btn.getAttribute("data-tpl");
+          document.getElementById("customTplPath").value = url;
+          loadTemplate(url);
+        });
+      });
+
+      document.getElementById("btnLoadCustomTpl").addEventListener("click", () => {
+        const val = document.getElementById("customTplPath").value.trim();
+        if (val) loadTemplate(val);
+      });
+
+      /* Export / Import / Reset / Print */
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "resume-data-backup.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      document.getElementById("btnImportJsonTrigger").addEventListener("click", () => {
+        document.getElementById("importJsonInput").click();
+      });
+
+      document.getElementById("importJsonInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const incoming = JSON.parse(String(reader.result || "{}"));
+            state = {
+              ...clone(defaultState),
+              ...incoming,
+              basics: { ...clone(defaultState.basics), ...(incoming.basics || {}) },
+              hiddenSections: { ...clone(defaultState.hiddenSections), ...(incoming.hiddenSections || {}) },
+              hiddenFields: { ...clone(defaultState.hiddenFields), ...(incoming.hiddenFields || {}) },
+              style: { ...clone(defaultState.style), ...(incoming.style || {}) }
+            };
+            syncStaticControlsFromState();
+            renderRepeaters();
+            loadTemplate(state.templateUrl || "./templates/modern-clean.html");
+          } catch (err) {
+            alert("Invalid JSON file.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btnResetAll").addEventListener("click", () => {
+        if (!confirm("Reset all fields and settings to default?")) return;
+        state = clone(defaultState);
+        sessionStorage.removeItem(STORAGE_KEY);
+        syncStaticControlsFromState();
+        renderRepeaters();
+        loadTemplate(state.templateUrl);
+      });
+
+      document.getElementById("btnPrintPdf").addEventListener("click", () => {
+        window.print();
+      });
+
+      /* Initial Boot */
+      syncStaticControlsFromState();
+      renderRepeaters();
+      loadTemplate(state.templateUrl || "./templates/modern-clean.html");
+    })();
+  </script>
+</body>
+</html>
